@@ -1,0 +1,28 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        go: ["1.25", "stable"]
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: set up go ${{ matrix.go }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+
+      - name: vet, build and test
+        run: |
+          go vet ./...
+          go test -timeout=120s -race ./...
+          go build -race ./...
